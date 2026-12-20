@@ -1,0 +1,24 @@
+# OAuth & API Secrets (NEVER commit)
+client_secret*.json
+*client_secret*.json
+*secret*.json
+credentials*.json
+*.pem
+*.key
+
+# Environment & Local Config
+.env
+.env.*
+!.env.example
+frontend/config.js
+
+# Supabase Local & Tooling
+.supabase/
+supabase/.branches/
+supabase/.temp/
+
+# Dependencies, Logs & OS Files
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
