@@ -6976,28 +6976,97 @@
       /* =====================================================================
          WORD SELECTION BY LENGTH
       ===================================================================== */
-      function getPoolForLength(lenOpt, levelId = getActiveLevel()) {
+      const PRACTICE_SEEN_KEY = 'wordly_practice_seen_v1';
+
+      function loadPracticeSeenMap() {
+        try {
+          const raw = localStorage.getItem(PRACTICE_SEEN_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function savePracticeSeenMap(map) {
+        try {
+          localStorage.setItem(PRACTICE_SEEN_KEY, JSON.stringify(map || {}));
+        } catch (e) {}
+      }
+
+      function getAllWordsForLength(lenOpt) {
         const lenPool = lenOpt === 'other'
           ? ACTIVE_WORD_BANK.filter(item => item.word.length > 5)
           : ACTIVE_WORD_BANK.filter(item => item.word.length === Number(lenOpt));
+        return lenPool.length > 0 ? lenPool : ACTIVE_WORD_BANK;
+      }
+
+      function getPoolForLength(lenOpt, levelId = getActiveLevel()) {
+        const lenPool = getAllWordsForLength(lenOpt);
         const exactLevel = lenPool.filter(item => item.level === levelId);
         if (exactLevel.length > 0) return exactLevel;
-        return lenPool.length > 0 ? lenPool : ACTIVE_WORD_BANK;
+        return lenPool;
+      }
+
+      function getPreviouslyPlayedWordSet() {
+        const set = new Set();
+        (Array.isArray(state.gameSessions) ? state.gameSessions : []).forEach(s => {
+          if (s && s.word) set.add(String(s.word).toUpperCase());
+        });
+        (Array.isArray(state.journal) ? state.journal : []).forEach(j => {
+          if (j && j.word) set.add(String(j.word).toUpperCase());
+        });
+        return set;
       }
 
       function pickWord(mode, lenOpt, excludeWord = null) {
         const levelId = getActiveLevel();
-        const pool = getPoolForLength(lenOpt, levelId);
-        if (!pool.length) return ACTIVE_WORD_BANK[0];
+        const levelPool = getPoolForLength(lenOpt, levelId);
+        if (!levelPool.length) return ACTIVE_WORD_BANK[0];
+
         if (mode === 'daily') {
           const seed = `${getTodayKey()}_${lenOpt}_${levelId}`;
-          const idx = hashString(seed) % pool.length;
-          return pool[idx];
+          const idx = hashString(seed) % levelPool.length;
+          return levelPool[idx];
         }
-        const filtered = pool.length > 1 && excludeWord
-          ? pool.filter(w => w.word !== excludeWord)
-          : pool;
-        return filtered[Math.floor(Math.random() * filtered.length)];
+
+        const key = String(lenOpt);
+        const seenMap = loadPracticeSeenMap();
+        const cycleSeen = new Set(Array.isArray(seenMap[key]) ? seenMap[key] : []);
+        const playedSet = getPreviouslyPlayedWordSet();
+        const excludeUpper = excludeWord ? String(excludeWord).toUpperCase() : '';
+        const allLenPool = getAllWordsForLength(lenOpt);
+
+        const isFresh = (entry) => {
+          const w = entry.word.toUpperCase();
+          return w !== excludeUpper && !cycleSeen.has(w) && !playedSet.has(w);
+        };
+        const isFreshInCycle = (entry) => {
+          const w = entry.word.toUpperCase();
+          return w !== excludeUpper && !cycleSeen.has(w);
+        };
+
+        // 1. Unplayed word matching both length AND user level
+        let candidates = levelPool.filter(isFresh);
+        // 2. Unplayed word matching the same length (any level)
+        if (!candidates.length) candidates = allLenPool.filter(isFresh);
+        // 3. Cycle-unseen word matching the same length (if user already played all in history)
+        if (!candidates.length) candidates = allLenPool.filter(isFreshInCycle);
+        // 4. All words of this length were seen — reset this length's cycle, still avoiding immediate repeat
+        if (!candidates.length) {
+          seenMap[key] = excludeUpper ? [excludeUpper] : [];
+          candidates = allLenPool.filter(e => e.word.toUpperCase() !== excludeUpper);
+          if (!candidates.length) candidates = allLenPool;
+        }
+
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        if (chosen && chosen.word) {
+          const updated = new Set(Array.isArray(seenMap[key]) ? seenMap[key] : []);
+          updated.add(chosen.word.toUpperCase());
+          seenMap[key] = Array.from(updated).slice(-200);
+          savePracticeSeenMap(seenMap);
+        }
+        return chosen;
       }
 
       /* =====================================================================
