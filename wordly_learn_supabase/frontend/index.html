@@ -7,6 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.dictionaryapi.dev https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none';" />
   <link rel="icon" type="image/png" href="./assets/W.png?v=2" />
   <link rel="apple-touch-icon" href="./assets/W.png?v=2" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Wordly — Everyday Play &amp; Learn (EN / HI / GU)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10184,11 +10185,69 @@
         });
       }
 
+      let wordlySwReg = null;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          wordlySwReg = reg;
+        }).catch(() => {});
+      }
+
+      async function sendWordlyNotification(title, body) {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+        const opts = {
+          body,
+          icon: './assets/W.png?v=2',
+          badge: './assets/W.png?v=2',
+          tag: 'wordly-daily-streak'
+        };
+        try {
+          if (wordlySwReg && typeof wordlySwReg.showNotification === 'function') {
+            await wordlySwReg.showNotification(title, opts);
+            return true;
+          }
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            if (reg && typeof reg.showNotification === 'function') {
+              await reg.showNotification(title, opts);
+              return true;
+            }
+          }
+        } catch (e) {}
+        try {
+          new Notification(title, opts);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function maybeSendDailyStreakAlert() {
+        try {
+          if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+          const today = getTodayKey();
+          if (localStorage.getItem('wordly_last_notif_date') === today) return;
+          if (state.stats && state.stats.lastWonDate === today) return;
+          const dStreak = (state.stats && state.stats.dailyStreak) || 0;
+          const body = dStreak > 0
+            ? `Keep your ${dStreak}-day streak alive! Play one quick word today.`
+            : 'Your daily Wordly word is ready. Play to start your streak!';
+          sendWordlyNotification('Wordly Learn', body).then((sent) => {
+            if (sent) localStorage.setItem('wordly_last_notif_date', today);
+          });
+        } catch (e) {}
+      }
+
       const btnBrowserNotifEl = document.getElementById('btnBrowserNotif');
       if (btnBrowserNotifEl) {
         btnBrowserNotifEl.addEventListener('click', async () => {
+          const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
           if (typeof Notification === 'undefined') {
-            showToast('Browser notifications are not supported on this device.', 'error');
+            if (isIOS && !isStandalone) {
+              showToast('On iPhone/iPad: Share → Add to Home Screen to enable alerts.', 'info');
+            } else {
+              showToast('Browser notifications are not supported on this device.', 'error');
+            }
             return;
           }
           const perm = Notification.permission === 'granted'
@@ -10200,10 +10259,12 @@
             const body = dStreak > 0
               ? `Keep your ${dStreak}-day streak alive! Play one quick word today.`
               : 'Your daily Wordly word is ready. Play to start your streak!';
-            try {
-              new Notification('Wordly Learn', { body, icon: './assets/W.png?v=2' });
-            } catch (e) {}
-            showToast('Browser streak alerts enabled!', 'success');
+            const ok = await sendWordlyNotification('Wordly Learn', body);
+            if (ok) {
+              showToast('Streak alerts enabled on this device!', 'success');
+            } else {
+              showToast('Alerts enabled! Daily reminders will appear here.', 'success');
+            }
           } else {
             showToast('Notifications blocked in browser settings.', 'error');
           }
