@@ -4583,7 +4583,7 @@
           <div class="brand-logo"><img src="./assets/W.png?v=2" alt="Wordly Learn" /></div>
           <div>
             <div class="onboard-title" id="onboardTitle">Welcome to Wordly Learn</div>
-            <div class="onboard-sub" id="onboardSub">Create an account or log in to personalize your daily words.</div>
+            <div class="onboard-sub" id="onboardSub">Sign in to save your progress.</div>
           </div>
         </div>
         <span class="step-indicator" id="onboardStepBadge">Step 1 of 2</span>
@@ -4617,13 +4617,13 @@
 
         <form id="authForm" class="form-stack" novalidate>
           <div class="field-group" id="nameFieldGroup">
-            <label class="field-label" for="authName">Full Name</label>
-            <input type="text" id="authName" class="field-input" placeholder="Enter your full name (2–50 chars)" autocomplete="name" maxlength="50" />
+            <label class="field-label" for="authName">Name</label>
+            <input type="text" id="authName" class="field-input" placeholder="Your name" autocomplete="name" enterkeyhint="next" maxlength="50" />
             <span class="field-error" id="errName"></span>
           </div>
           <div class="field-group">
-            <label class="field-label" for="authEmail">Email Address</label>
-            <input type="email" id="authEmail" class="field-input" placeholder="you@example.com" autocomplete="email" />
+            <label class="field-label" for="authEmail">Email</label>
+            <input type="email" id="authEmail" class="field-input" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" />
             <span class="field-error" id="errEmail"></span>
           </div>
           <div class="field-group">
@@ -4632,7 +4632,7 @@
               <button type="button" class="auth-link-btn" id="btnForgotPw" style="display:none;">Forgot password?</button>
             </div>
             <div class="input-wrap">
-              <input type="password" id="authPassword" class="field-input" placeholder="Min 8 chars, letter &amp; number" autocomplete="new-password" />
+              <input type="password" id="authPassword" class="field-input" placeholder="8+ chars, letter &amp; number" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" />
               <button type="button" class="pw-toggle-btn" id="btnTogglePw" aria-label="Show password"></button>
             </div>
             <span class="field-error" id="errPassword"></span>
@@ -4646,13 +4646,13 @@
           <div class="field-group" id="confirmFieldGroup">
             <label class="field-label" for="authConfirmPassword">Confirm Password</label>
             <div class="input-wrap">
-              <input type="password" id="authConfirmPassword" class="field-input" placeholder="Re-enter your password" autocomplete="new-password" />
+              <input type="password" id="authConfirmPassword" class="field-input" placeholder="Repeat password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" />
               <button type="button" class="pw-toggle-btn" id="btnToggleConfirmPw" aria-label="Show confirm password"></button>
             </div>
             <span class="field-error" id="errConfirm"></span>
           </div>
           <button type="submit" class="action-btn primary" id="btnAuthSubmit" style="width:100%;">
-            Create Account &amp; Pick Preferences
+            Create Account
           </button>
         </form>
 
@@ -4681,7 +4681,7 @@
       <div id="prefStep" class="form-stack" style="display:none;">
         <div class="pref-section">
           <div class="pref-section-head">
-            <span class="section-eyebrow">1. Learning Languages (Max 2)</span>
+            <span class="section-eyebrow">1. Languages (Max 2)</span>
             <div class="pref-head-actions">
               <button type="button" class="mini-btn" id="btnOnboardLangAll">Reset</button>
               <span class="pill pill-accent" id="langCountPill">2 / 2 Max</span>
@@ -4692,15 +4692,15 @@
 
         <div class="pref-section">
           <div class="pref-section-head">
-            <span class="section-eyebrow">2. Your English Level</span>
-            <span class="pill" id="levelHintPill">Tailors word suggestions</span>
+            <span class="section-eyebrow">2. English Level</span>
+            <span class="pill" id="levelHintPill">Sets word difficulty</span>
           </div>
           <div class="pref-cards-2" id="onboardLevelCards"></div>
         </div>
 
         <div class="modal-actions">
           <button type="button" class="action-btn" id="btnPrefBack">Back</button>
-          <button type="button" class="action-btn primary" id="btnPrefFinish">Next: Choose Mode</button>
+          <button type="button" class="action-btn primary" id="btnPrefFinish">Next</button>
         </div>
       </div>
 
@@ -4708,18 +4708,15 @@
       <div id="diffStep" class="form-stack" style="display:none;">
         <div class="pref-section">
           <div class="pref-section-head">
-            <span class="section-eyebrow">Challenge Mode (Keyboard &amp; Scoring)</span>
-            <span class="pill pill-accent">Change anytime in Profile</span>
+            <span class="section-eyebrow">Challenge Mode</span>
+            <span class="pill pill-accent">Change in Profile</span>
           </div>
-          <p style="margin:0 0 10px;font-size:12.5px;line-height:1.5;color:var(--text-muted);">
-            Choose how wrong letters behave on your keyboard. Both modes track their own word scores and personal bests.
-          </p>
           <div class="diff-cards" id="onboardDiffCards"></div>
         </div>
 
         <div class="modal-actions">
           <button type="button" class="action-btn" id="btnDiffBack">Back</button>
-          <button type="button" class="action-btn" id="btnDiffSkip">Skip (Easy Mode)</button>
+          <button type="button" class="action-btn" id="btnDiffSkip">Skip (Easy)</button>
           <button type="button" class="action-btn primary" id="btnDiffFinish">Start Playing</button>
         </div>
       </div>
@@ -6520,23 +6517,21 @@
         {
           id: 'easy',
           label: 'Easy Mode',
-          badge: '1.0× Score',
-          desc: 'Wrong letters stay visible on the keyboard so you can keep typing and re-guessing them.',
+          badge: '1.0×',
+          desc: 'Wrong letters stay visible.',
           points: [
-            'Wrong letters are NOT removed from the keyboard',
-            'PC / laptop users can type any letter freely',
-            'Base word score (1.0× multiplier)'
+            'Keys stay clickable & typable',
+            'Base score (1.0×)'
           ]
         },
         {
           id: 'hard',
           label: 'Hard Mode',
-          badge: '1.5× Score',
-          desc: 'Wrong letters disappear from the keyboard and are blocked from typing for a stricter challenge.',
+          badge: '1.5×',
+          desc: 'Wrong letters are removed.',
           points: [
-            'Wrong letters are removed from the keyboard',
-            'PC / laptop typing blocks removed letters',
-            'Bonus word score (1.5× multiplier)'
+            'Removed keys are blocked',
+            'Bonus score (1.5×)'
           ]
         }
       ];
@@ -6829,10 +6824,10 @@
       ];
 
       const LEVEL_OPTIONS = [
-        { id: 'beginner', bars: 1, label: 'Beginner', desc: 'Everyday core words & clear daily expressions' },
-        { id: 'intermediate', bars: 2, label: 'Intermediate', desc: 'Practical social, study & workplace vocabulary' },
-        { id: 'advanced', bars: 3, label: 'Advanced', desc: 'Expressive, nuanced & articulate wording' },
-        { id: 'professional', bars: 4, label: 'Professional', desc: 'Strategic, executive & persuasive terms' }
+        { id: 'beginner', bars: 1, label: 'Beginner', desc: 'Simple daily words' },
+        { id: 'intermediate', bars: 2, label: 'Intermediate', desc: 'Everyday & work words' },
+        { id: 'advanced', bars: 3, label: 'Advanced', desc: 'Richer, expressive words' },
+        { id: 'professional', bars: 4, label: 'Professional', desc: 'Business & formal words' }
       ];
 
       function getActiveLanguages() {
@@ -9580,17 +9575,24 @@
         if (!trimmed) return 'Full name is required.';
         if (trimmed.length < 2) return 'Full name must be at least 2 characters.';
         if (trimmed.length > 50) return 'Full name must be 50 characters or fewer.';
-        if (!/^[a-zA-Z\u0900-\u097F\u0A80-\u0AFF\s.'-]+$/.test(trimmed)) {
-          return 'Name can only contain letters, spaces, periods, hyphens, or apostrophes.';
+        if (!/^[a-zA-Z\u0900-\u097F\u0A00-\u0A7F\u0A80-\u0AFF\u0B80-\u0BFF\u0C00-\u0C7F\s.'-]+$/.test(trimmed)) {
+          return 'Name can only contain letters, spaces, dots, hyphens, or apostrophes.';
         }
         return '';
       }
 
+      const EMAIL_REGEX = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
+
       function validateEmailFormat(raw) {
         const email = String(raw || '').trim().toLowerCase();
-        if (!email) return 'Email address is required.';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-          return 'Please enter a valid email address (e.g. name@domain.com).';
+        if (!email) return 'Email is required.';
+        if (email.length > 254) return 'Email is too long (max 254 chars).';
+        if (!EMAIL_REGEX.test(email)) {
+          return 'Enter a valid email (e.g. name@domain.com).';
+        }
+        const [localPart] = email.split('@');
+        if (!localPart || localPart.length > 64) {
+          return 'Email username is too long (max 64 chars).';
         }
         return '';
       }
@@ -9677,10 +9679,11 @@
         el.confirmFieldGroup.style.display = isSignup ? 'flex' : 'none';
         el.pwRules.style.display = isSignup ? 'flex' : 'none';
         el.btnForgotPw.style.display = isSignup ? 'none' : 'inline-block';
-        el.authPassword.placeholder = isSignup ? 'Min 8 chars, letter & number' : 'Enter your password';
+        el.authPassword.placeholder = isSignup ? '8+ chars, letter & number' : 'Enter password';
         el.authPassword.autocomplete = isSignup ? 'new-password' : 'current-password';
+        el.authPassword.enterKeyHint = isSignup ? 'next' : 'done';
         el.googleBtnLabel.textContent = isSignup ? 'Sign up with Google' : 'Continue with Google';
-        el.btnAuthSubmit.textContent = isSignup ? 'Create Account & Pick Preferences' : 'Log In';
+        el.btnAuthSubmit.textContent = isSignup ? 'Create Account' : 'Log In';
         clearAuthErrors();
         updatePasswordRulesUI();
       }
@@ -9707,28 +9710,28 @@
           el.prefStep.style.display = 'none';
           el.onboardStepBadge.textContent = 'Step 1 of 3';
           el.onboardTitle.textContent = 'Welcome to Wordly Learn';
-          el.onboardSub.textContent = 'Sign up or log in with email or Google to personalize your vocabulary journey.';
+          el.onboardSub.textContent = 'Sign in to save your progress.';
         } else if (step === 'recovery') {
           el.authStep.style.display = 'none';
           el.prefStep.style.display = 'none';
           el.recoveryStep.style.display = 'flex';
           el.onboardStepBadge.textContent = 'Reset';
-          el.onboardTitle.textContent = 'Set a New Password';
-          el.onboardSub.textContent = 'Choose a strong password (8+ characters with a letter and a number).';
+          el.onboardTitle.textContent = 'New Password';
+          el.onboardSub.textContent = '8+ chars with a letter & number.';
         } else if (step === 'difficulty') {
           el.authStep.style.display = 'none';
           el.prefStep.style.display = 'none';
           el.diffStep.style.display = 'flex';
           el.onboardStepBadge.textContent = 'Step 3 of 3';
-          el.onboardTitle.textContent = 'Choose Your Challenge Mode';
-          el.onboardSub.textContent = 'Select Easy or Hard mode for how wrong letters behave on your keyboard. You can change this anytime in Profile.';
+          el.onboardTitle.textContent = 'Choose Mode';
+          el.onboardSub.textContent = 'Change anytime in Profile.';
           renderOnboardDifficultyCards();
         } else {
           el.authStep.style.display = 'none';
           el.prefStep.style.display = 'flex';
           el.onboardStepBadge.textContent = 'Step 2 of 3';
-          el.onboardTitle.textContent = 'Personalize Your Learning';
-          el.onboardSub.textContent = 'Pick your 2 learning languages and your English level for tailored word suggestions.';
+          el.onboardTitle.textContent = 'Your Preferences';
+          el.onboardSub.textContent = 'Pick up to 2 languages and your level.';
           renderOnboardPreferenceCards();
         }
         try {
@@ -9853,6 +9856,7 @@
 
       el.authForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (el.btnAuthSubmit.disabled) return;
         clearAuthErrors();
 
         const email = el.authEmail.value.trim().toLowerCase();
@@ -9860,42 +9864,43 @@
         const confirmPw = el.authConfirmPassword.value;
         const name = el.authName.value.trim();
 
-        let hasError = false;
-        const emailErr = validateEmailFormat(email);
-        if (emailErr) {
-          setFieldError(el.authEmail, el.errEmail, emailErr);
-          hasError = true;
-        }
+        let firstInvalidEl = null;
+        const flagInvalid = (inputEl, errEl, msg) => {
+          setFieldError(inputEl, errEl, msg);
+          if (!firstInvalidEl) firstInvalidEl = inputEl;
+        };
 
         if (state.authMode === 'signup') {
           const nameErr = validateFullName(name);
-          if (nameErr) {
-            setFieldError(el.authName, el.errName, nameErr);
-            hasError = true;
-          }
+          if (nameErr) flagInvalid(el.authName, el.errName, nameErr);
+        }
+
+        const emailErr = validateEmailFormat(email);
+        if (emailErr) flagInvalid(el.authEmail, el.errEmail, emailErr);
+
+        if (state.authMode === 'signup') {
           const pwErr = validatePasswordForSignup(password);
-          if (pwErr) {
-            setFieldError(el.authPassword, el.errPassword, pwErr);
-            hasError = true;
-          }
+          if (pwErr) flagInvalid(el.authPassword, el.errPassword, pwErr);
           if (!confirmPw) {
-            setFieldError(el.authConfirmPassword, el.errConfirm, 'Please confirm your password.');
-            hasError = true;
+            flagInvalid(el.authConfirmPassword, el.errConfirm, 'Please confirm your password.');
           } else if (confirmPw !== password) {
-            setFieldError(el.authConfirmPassword, el.errConfirm, 'Passwords do not match.');
-            hasError = true;
+            flagInvalid(el.authConfirmPassword, el.errConfirm, 'Passwords do not match.');
           }
         } else {
           if (!password) {
-            setFieldError(el.authPassword, el.errPassword, 'Password is required.');
-            hasError = true;
+            flagInvalid(el.authPassword, el.errPassword, 'Password is required.');
           } else if (password.length < 6) {
-            setFieldError(el.authPassword, el.errPassword, 'Password must be at least 6 characters.');
-            hasError = true;
+            flagInvalid(el.authPassword, el.errPassword, 'Password must be at least 6 characters.');
           }
         }
 
-        if (hasError) return;
+        if (firstInvalidEl) {
+          try {
+            firstInvalidEl.focus({ preventScroll: false });
+            firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (err) {}
+          return;
+        }
 
         el.btnAuthSubmit.disabled = true;
         const originalSubmitText = el.btnAuthSubmit.textContent;
@@ -9913,23 +9918,25 @@
                 }
               });
               if (error) {
-                const msg = String(error.message || '');
-                if (msg.toLowerCase().includes('already registered')) {
-                  setAuthAlert('An account with this email already exists. Switch to Log In or continue with Google.', 'error');
+                const msg = String(error.message || '').toLowerCase();
+                if (msg.includes('already registered')) {
+                  setAuthAlert('This email is already registered. Please Log In.', 'error');
+                } else if (msg.includes('rate limit') || msg.includes('too many')) {
+                  setAuthAlert('Too many attempts. Please wait a minute and try again.', 'error');
+                } else if (msg.includes('invalid')) {
+                  setAuthAlert('Enter a valid email and password.', 'error');
                 } else {
-                  setAuthAlert(msg || 'Sign up failed — please try again.', 'error');
+                  setAuthAlert(error.message || 'Sign up failed. Try again.', 'error');
                 }
                 return;
               }
-              // Check for obfuscated existing user returned without identities
               if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-                setAuthAlert('An account with this email already exists. Please log in instead.', 'error');
+                setAuthAlert('This email is already registered. Please Log In.', 'error');
                 return;
               }
-              // If Confirm Email is enabled, session will be null until confirmed
               if (!data.session) {
                 pendingVerifyEmail = email;
-                setAuthAlert(`Account created! Please confirm your email at ${email}, then log in.`, 'info', true);
+                setAuthAlert(`Account created! Confirm your email at ${email}, then Log In.`, 'info', true);
                 return;
               }
               sbUserId = data.user ? data.user.id : null;
@@ -9942,10 +9949,13 @@
                 isGuest: false,
                 languages: ['en', 'hi'],
                 level: 'intermediate',
+                difficulty: 'easy',
                 onboarded: false
               };
+              state.difficulty = 'easy';
               state.draftLanguages = ['en', 'hi'];
               state.draftLevel = 'intermediate';
+              state.draftDifficulty = 'easy';
               saveData();
               sfxTap();
               showOnboarding('prefs');
@@ -9953,14 +9963,16 @@
             } else {
               const { data, error } = await sb.auth.signInWithPassword({ email, password });
               if (error) {
-                const msg = String(error.message || '');
-                if (msg.toLowerCase().includes('email not confirmed')) {
+                const msg = String(error.message || '').toLowerCase();
+                if (msg.includes('email not confirmed')) {
                   pendingVerifyEmail = email;
-                  setAuthAlert(`Your email (${email}) is not confirmed yet. Check your inbox or resend the link.`, 'error', true);
-                } else if (msg.toLowerCase().includes('invalid login credentials')) {
-                  setAuthAlert('Invalid email or password. Double-check your credentials or use Forgot password.', 'error');
+                  setAuthAlert(`Confirm your email (${email}) first or resend the link.`, 'error', true);
+                } else if (msg.includes('invalid login credentials')) {
+                  setAuthAlert('Wrong email or password.', 'error');
+                } else if (msg.includes('rate limit') || msg.includes('too many')) {
+                  setAuthAlert('Too many attempts. Please wait a minute and try again.', 'error');
                 } else {
-                  setAuthAlert(msg || 'Unable to log in.', 'error');
+                  setAuthAlert(error.message || 'Unable to log in.', 'error');
                 }
                 return;
               }
@@ -10011,6 +10023,9 @@
               showToast(`Welcome back, ${existing.name}!`, 'success');
             }
           }
+        } catch (err) {
+          console.error('Auth error:', err);
+          setAuthAlert('Network error. Check your internet and try again.', 'error');
         } finally {
           el.btnAuthSubmit.disabled = false;
           el.btnAuthSubmit.textContent = originalSubmitText;
