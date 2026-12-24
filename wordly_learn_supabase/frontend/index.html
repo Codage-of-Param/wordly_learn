@@ -4755,6 +4755,17 @@
               <input type="text" id="profileNameInput" class="field-input" placeholder="Your name" maxlength="50" />
             </div>
 
+            <div class="pref-section" style="padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);gap:8px;">
+              <div class="pref-section-head">
+                <span class="section-eyebrow">Daily Streak Reminders</span>
+                <button type="button" class="mini-btn" id="btnBrowserNotif">Enable Alerts</button>
+              </div>
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text);">
+                <span>Email me daily to save my streak</span>
+                <input type="checkbox" id="chkEmailReminders" checked style="width:17px;height:17px;accent-color:var(--accent);cursor:pointer;" />
+              </label>
+            </div>
+
             <div class="modal-actions profile-actions-row">
               <button type="button" class="action-btn" id="btnLogout">Log Out</button>
               <button type="button" class="action-btn primary" id="btnSaveProfile">Save Preferences</button>
@@ -6079,6 +6090,9 @@
                 state.currentUser.difficulty = settingsRes.data.preferred_difficulty;
               }
             }
+            state.emailReminders = settingsRes.data.email_reminders !== undefined ? Boolean(settingsRes.data.email_reminders) : true;
+            const chkRem = document.getElementById('chkEmailReminders');
+            if (chkRem) chkRem.checked = state.emailReminders;
             applyTheme();
             applySoundIcon();
           }
@@ -6189,6 +6203,7 @@
             preferred_mode: state.mode,
             preferred_length: state.lengthOption,
             preferred_difficulty: getActiveDifficulty(),
+            email_reminders: state.emailReminders !== false,
             updated_at: new Date().toISOString()
           });
         } catch (e) {}
@@ -10149,9 +10164,51 @@
         state.draftLanguages = [...getActiveLanguages()].slice(0, 2);
         state.draftLevel = getActiveLevel();
         state.draftDifficulty = getActiveDifficulty();
+        const chkRemOpen = document.getElementById('chkEmailReminders');
+        if (chkRemOpen) chkRemOpen.checked = state.emailReminders !== false;
+        const notifBtnOpen = document.getElementById('btnBrowserNotif');
+        if (notifBtnOpen && typeof Notification !== 'undefined') {
+          notifBtnOpen.textContent = Notification.permission === 'granted' ? 'Alerts On' : 'Enable Alerts';
+        }
         renderProfilePreferenceCards();
         openModal('profileModal');
       });
+
+      const chkEmailRemindersEl = document.getElementById('chkEmailReminders');
+      if (chkEmailRemindersEl) {
+        chkEmailRemindersEl.addEventListener('change', () => {
+          state.emailReminders = Boolean(chkEmailRemindersEl.checked);
+          saveData();
+          pushSettingsToSupabase();
+          showToast(state.emailReminders ? 'Daily streak emails turned ON.' : 'Daily streak emails turned OFF.', 'info');
+        });
+      }
+
+      const btnBrowserNotifEl = document.getElementById('btnBrowserNotif');
+      if (btnBrowserNotifEl) {
+        btnBrowserNotifEl.addEventListener('click', async () => {
+          if (typeof Notification === 'undefined') {
+            showToast('Browser notifications are not supported on this device.', 'error');
+            return;
+          }
+          const perm = Notification.permission === 'granted'
+            ? 'granted'
+            : await Notification.requestPermission();
+          if (perm === 'granted') {
+            btnBrowserNotifEl.textContent = 'Alerts On';
+            const dStreak = (state.stats && state.stats.dailyStreak) || 0;
+            const body = dStreak > 0
+              ? `Keep your ${dStreak}-day streak alive! Play one quick word today.`
+              : 'Your daily Wordly word is ready. Play to start your streak!';
+            try {
+              new Notification('Wordly Learn', { body, icon: './assets/W.png?v=2' });
+            } catch (e) {}
+            showToast('Browser streak alerts enabled!', 'success');
+          } else {
+            showToast('Notifications blocked in browser settings.', 'error');
+          }
+        });
+      }
 
       el.btnSaveProfile.addEventListener('click', () => {
         if (!state.draftLanguages.length) {

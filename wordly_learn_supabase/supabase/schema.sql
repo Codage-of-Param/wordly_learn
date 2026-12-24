@@ -103,6 +103,9 @@ create table if not exists public.user_settings (
   preferred_mode text not null default 'daily' check (preferred_mode in ('daily', 'practice')),
   preferred_length text not null default '5' check (preferred_length in ('2', '3', '4', '5', 'other')),
   preferred_difficulty text not null default 'easy' check (preferred_difficulty in ('easy', 'hard')),
+  email_reminders boolean not null default true,
+  reminder_time text not null default '20:00' check (reminder_time ~ '^\d{2}:\d{2}$'),
+  last_reminder_sent_date date,
   updated_at timestamptz not null default now()
 );
 
